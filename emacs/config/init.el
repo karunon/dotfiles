@@ -24,21 +24,6 @@
 (setq pgtk-use-im-context-on-new-connection nil)
 ;(setq default-input-method 'japanese-mozc))
 
-(when (eq system-type 'windows-nt))
-
-(leaf ddskk
-  :ensure t
-  :bind (("C-x j" . skk-mode)
-         ("C-x C-j" . skk-mode))
-  :init
-  (defvar dired-bind-jump nil)
-  :custom
-  (skk-use-azik)
-  )
-(setq skk-get-jisyo-directory "~/.emacs.d/skk-get-jisyo")
-(setq skk-jisyo (cons (expand-file-name "jisyo" skk-get-jisyo-directory) 'utf-8))
-  
-
 (leaf leaf-convert
   :doc "Convert many format to leaf format"
   :ensure t)
