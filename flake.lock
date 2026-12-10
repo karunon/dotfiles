@@ -35,11 +35,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796842859,
-        "narHash": "sha256-CRZgwgIMv6m9Hp67x4qEsUHbRFc0m4svzM4pS++Rthk=",
+        "lastModified": 1796932864,
+        "narHash": "sha256-iC/5D9ukxmnHCxMVe3egA51KIzP/3wkY5KlkaYMVWVo=",
         "owner": "ryoppippi",
         "repo": "nix-claude-code",
-        "rev": "1019c7e69748a5aac682b1fadb23d77ef2fa8729",
+        "rev": "30ceac4ef8f1902d5472bfc25fc42b19688a6cb6",
         "type": "github"
       },
       "original": {
@@ -150,11 +150,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1796787867,
-        "narHash": "sha256-lwL/isWfTeDdUhP7ngwQN9Qqq+3YfVee4LsmfgmeaIs=",
+        "lastModified": 1796933105,
+        "narHash": "sha256-35qxBnWNIblCdqeYdMuBkeSMw+LTsgG+zbXi2KEZ9SY=",
         "owner": "modem-dev",
         "repo": "hunk",
-        "rev": "924f95a1fec4d554ce61abae61e3a75333820809",
+        "rev": "46e25a579a2c27a2a296d74a9179d786b058636c",
         "type": "github"
       },
       "original": {
