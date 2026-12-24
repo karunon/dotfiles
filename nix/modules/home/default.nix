@@ -3,7 +3,7 @@
   ...
 }:
 let
-  username = "work-fix";
+  username = "karunon";
   homeDirectory = if pkgs.stdenv.isDarwin then "/Users/${username}" else "/home/${username}";
 in
 {
