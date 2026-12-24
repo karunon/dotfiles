@@ -128,6 +128,10 @@ nix run home-manager -- switch --flake .#karunon@macos-x86  # Intel
 home-manager switch --flake .#karunon@macos-arm  # Apple Silicon
 home-manager switch --flake .#karunon@macos-x86  # Intel
 
+# When the login user is not `karunon`: --impure takes the username from $USER.
+# Do not edit the username in nix/modules/home/default.nix.
+home-manager switch --impure --flake .#karunon@macos-arm
+
 # Configure macOS system settings manually if desired (one-time setup)
 # Use System Preferences or the `defaults` command
 # Then restart affected services: killall Dock Finder SystemUIServer
