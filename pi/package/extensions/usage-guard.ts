@@ -133,7 +133,9 @@ export default function usageGuard(pi: ExtensionAPI): void {
       return { block: true, reason: `Usage guard: too many tool calls in one turn (${toolCallsThisTurn} > ${config.maxToolCallsPerTurn}).` };
     }
 
-    if (event.toolName === "mcp_bridge") {
+    // builtin:mcp exposes MCP tools as mcp__<server>__<tool>; the legacy custom
+    // bridge used the mcp_bridge tool name.
+    if (event.toolName === "mcp_bridge" || event.toolName.startsWith("mcp__")) {
       mcpCallsThisTurn += 1;
       if (mcpCallsThisTurn > config.maxMcpCallsPerTurn) {
         return { block: true, reason: `Usage guard: too many MCP calls in one turn (${mcpCallsThisTurn} > ${config.maxMcpCallsPerTurn}).` };

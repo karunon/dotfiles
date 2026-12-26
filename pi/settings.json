@@ -1,11 +1,6 @@
 {
-  "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-6.2-sol",
   "defaultThinkingLevel": "xhigh",
   "theme": "transparent-dark",
-  "enableInstallTelemetry": false,
-  "enabledModels": ["openai-codex/gpt-6.2-sol"],
-  "extensions": ["-builtin:mcp"],
   "retry": {
     "enabled": true,
     "maxRetries": 3,

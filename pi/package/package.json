@@ -10,7 +10,6 @@
       "./extensions/background-bash.ts",
       "./extensions/questionnaire.ts",
       "./extensions/container-bash.ts",
-      "./extensions/mcp-bridge.ts",
       "./extensions/structured-output.ts",
       "./extensions/sandbox-profiles.ts",
       "./extensions/permission-rules.ts",
@@ -39,8 +38,7 @@
       "./extensions/zsh-user-bash.ts",
       "./extensions/preset.ts",
       "./extensions/plan-mode/index.ts",
-      "./extensions/notify-status.ts",
-      "./extensions/export-share.ts"
+      "./extensions/notify-status.ts"
     ],
     "skills": ["./skills"],
     "prompts": ["./prompts", "./extensions/subagent/prompts"],
