@@ -1,14 +1,34 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
+let
+  # Nexus verifies that the PATH `pi` is an npm-style global install of
+  # @earendil-works/pi-coding-agent. Nix's wrapper binary fails that check, so
+  # publish the real package metadata under an npm layout and point the CLI at
+  # the Nix-installed pi.
+  piNexusWrapper = pkgs.writeShellScript "pi-nix-wrapper" ''
+    exec "${config.home.homeDirectory}/.nix-profile/bin/pi" "$@"
+  '';
+in
 {
-  home.file.".pi/agent/settings.json" = {
-    source = ./settings.json;
-    force = true;
-  };
-  home.file.".pi/agent/models.json" = {
-    source = ./models.json;
-    force = true;
-  };
+  # settings.json and models.json must be real files, not Nix store symlinks:
+  # Nexus refuses to read symlinked Pi settings (O_NOFOLLOW) and rewrites these
+  # plus auth.json when enabling or rotating its provider.
+  home.activation.piWritableConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    $DRY_RUN_CMD ${pkgs.coreutils}/bin/mkdir -p "$HOME/.pi/agent"
+    $DRY_RUN_CMD ${pkgs.coreutils}/bin/rm -f "$HOME/.pi/agent/settings.json" "$HOME/.pi/agent/models.json"
+    $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0644 ${./settings.json} "$HOME/.pi/agent/settings.json"
+    $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0644 ${./models.json} "$HOME/.pi/agent/models.json"
+  '';
+  home.activation.piNexusNpmShim = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    pi_pkg_json="$HOME/.nix-profile/lib/pi/node_modules/@earendil-works/pi-coding-agent/package.json"
+    if [ -f "$pi_pkg_json" ]; then
+      shim="$HOME/.local/share/pi-npm-shim/lib/node_modules/@earendil-works/pi-coding-agent"
+      $DRY_RUN_CMD ${pkgs.coreutils}/bin/mkdir -p "$shim/dist/bundle" "$HOME/.local/bin"
+      $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0644 "$pi_pkg_json" "$shim/package.json"
+      $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0755 ${piNexusWrapper} "$shim/dist/bundle/cli.js"
+      $DRY_RUN_CMD ${pkgs.coreutils}/bin/ln -sfn "$shim/dist/bundle/cli.js" "$HOME/.local/bin/pi"
+    fi
+  '';
   home.file.".pi/agent/presets.json" = {
     source = ./presets.json;
     force = true;

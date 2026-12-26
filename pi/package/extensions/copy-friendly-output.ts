@@ -1,11 +1,15 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
-import { TUI } from "@earendil-works/pi-tui";
+import { TuiMainScreen } from "@earendil-works/pi-tui";
 
 const PATCH_MARKER = Symbol.for("karunon.pi.copyFriendlyOutput.patch");
 
 type PatchableTuiPrototype = {
   applyLineResets: (lines: string[]) => string[];
   [PATCH_MARKER]?: true;
+};
+
+type TuiBaseConstructor = {
+  prototype: PatchableTuiPrototype;
 };
 
 const TRAILING_ANSI_RE =
@@ -56,7 +60,11 @@ const trimCopyPaddingButKeepUserMessageBands = (lines: string[]): string[] =>
   });
 
 const installCopyFriendlyOutputPatch = (): void => {
-  const proto = TUI.prototype as unknown as PatchableTuiPrototype;
+  // pi-tui 1.12 exports `TUI` only as a type; the runtime classes are
+  // TuiMainScreen and TuiAltScreen, which both inherit applyLineResets from
+  // the unexported TuiBase base class.
+  const TuiBase = Object.getPrototypeOf(TuiMainScreen) as TuiBaseConstructor;
+  const proto = TuiBase.prototype;
   if (proto[PATCH_MARKER]) return;
 
   const originalApplyLineResets = proto.applyLineResets;
