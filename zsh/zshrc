@@ -5,6 +5,9 @@ setopt hist_ignore_dups
 setopt autocd
 unsetopt beep
 
+# Third-party CLI launchers install under ~/.local/bin (e.g. nexus).
+export PATH="$HOME/.local/bin:$PATH"
+
 alias "$"=""
 
 # Rust package Cache Lock Resolution
@@ -56,3 +59,4 @@ fi
 
 export PKG_CONFIG_PATH=$PKG_CONFIG_PATH:$HOME/.nix-profile/lib/pkgconfig
 
+export PATH="/Users/karunon/.local/bin:$PATH"
