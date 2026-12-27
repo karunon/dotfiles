@@ -5,7 +5,7 @@
       "name": "RouterPlus",
       "baseUrl": "https://api.routerplus.com/v1",
       "api": "openai-responses",
-      "apiKey": "$TM_API_KEY",
+      "apiKey": "!security find-generic-password -ws routerplus",
       "models": [
         {
           "id": "claude-opus-5-6",
