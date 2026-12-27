@@ -38,7 +38,11 @@
       "./extensions/zsh-user-bash.ts",
       "./extensions/preset.ts",
       "./extensions/plan-mode/index.ts",
-      "./extensions/notify-status.ts"
+      "./extensions/notify-status.ts",
+      "./extensions/todo.ts",
+      "./extensions/context-view.ts",
+      "./extensions/caffeinate.ts",
+      "./extensions/mac-theme-sync.ts"
     ],
     "skills": ["./skills"],
     "prompts": ["./prompts", "./extensions/subagent/prompts"],
