@@ -32,6 +32,7 @@
       "./extensions/insight.ts",
       "./extensions/btw.ts",
       "./extensions/interruptible-editor.ts",
+      "./extensions/key-hints.ts",
       "./extensions/repository-resources.ts",
       "./extensions/project-memory.ts",
       "./extensions/worktree-dashboard.ts",
