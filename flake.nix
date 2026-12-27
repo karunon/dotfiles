@@ -1,11 +1,12 @@
 {
   inputs = {
-    nixos.url = "github:NixOS/nixpkgs/nixos-24.11";
+    nixos.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixos-wsl = {
       type = "github";
       owner = "nix-community";
       repo = "NixOS-WSL";
-      ref = "2405.5.4";
+      ref = "2611.7.3";
+      inputs.nixpkgs.follows = "nixos";
     };
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     home-manager = {
