@@ -12,6 +12,10 @@
     viAlias = true;
     vimAlias = true;
 
+    # Neither provider is used by this configuration.
+    withRuby = false;
+    withPython3 = false;
+
     initLua = builtins.readFile ./init.lua;
 
     extraLuaPackages = ps: [ ps.magick ps.tiktoken_core ];

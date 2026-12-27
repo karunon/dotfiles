@@ -20,6 +20,7 @@
     herdr = {
       url = "github:ogulcancelik/herdr";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.rust-overlay.url = "github:oxalica/rust-overlay";
     };
     hunk = {
       url = "github:modem-dev/hunk";

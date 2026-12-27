@@ -73,5 +73,5 @@ let
 in
 {
   home.packages = commonPackages
-    ++ lib.optionals pkgs.stdenv.isLinux linuxPackages;
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux linuxPackages;
 }
