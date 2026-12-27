@@ -1,4 +1,6 @@
 {
+  "defaultProvider": "routerplus",
+  "defaultModel": "deepseek/deepseek-v4.1-flash-1214",
   "defaultThinkingLevel": "xhigh",
   "theme": "transparent-dark",
   "retry": {
