@@ -187,14 +187,4 @@ export default function usageGuard(pi: ExtensionAPI): void {
   pi.on("session_compact", async () => {
     warned = false;
   });
-
-  pi.on("before_agent_start", async (event, ctx) => {
-    const config = loadConfig(ctx.cwd);
-    if (!config.enabled) return;
-    const totals = usageFromBranch(ctx);
-    const segment = usageSinceLastCompaction(ctx);
-    return {
-      systemPrompt: `${event.systemPrompt}\n\n[ACTIVE USAGE GUARD]\nCurrent session usage: ${formatTotals(totals)} (tokens since last compaction: ${segment.totalTokens}). Avoid unnecessary tool fan-out, repeated MCP calls, and large context reads.`,
-    };
-  });
 }

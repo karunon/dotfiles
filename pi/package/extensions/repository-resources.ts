@@ -1,6 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { setSystemPromptSection } from "./lib/system-prompt.ts";
 
 const RULE_FILE_NAMES = [
   "AGENTS.override.md",
@@ -130,9 +131,7 @@ export default function repositoryResources(pi: ExtensionAPI): void {
     const root = findRepositoryRoot(ctx.cwd);
     const content = loadRuleContext(root);
     if (!content) return;
-    return {
-      // Keep local/override rule files out of the saved session log.
-      systemPrompt: `${event.systemPrompt}\n\n${content}`,
-    };
+    // Keep local/override rule files out of the saved session log.
+    setSystemPromptSection(event, "repository-resources", content);
   });
 }

@@ -21,6 +21,62 @@
       "tool": ["bash", "background_bash"],
       "command": "\\b(ssh|scp|rsync|nc|ncat)\\b",
       "reason": "Remote shell/file-transfer commands require explicit approval."
+    },
+    {
+      "id": "ask-sudo",
+      "effect": "ask",
+      "tool": ["bash", "background_bash", "container_bash"],
+      "command": "\\bsudo\\b",
+      "reason": "sudo requires explicit approval."
+    },
+    {
+      "id": "ask-recursive-permissions",
+      "effect": "ask",
+      "tool": ["bash", "background_bash", "container_bash"],
+      "command": "\\b(chmod|chown|chgrp)\\s+(-R|--recursive)\\b|\\b(chmod|chown)\\b[^|;]*\\b777\\b",
+      "reason": "Recursive or world-writable permission change requires approval."
+    },
+    {
+      "id": "ask-disk-ops",
+      "effect": "ask",
+      "tool": ["bash", "background_bash", "container_bash"],
+      "command": "\\bdd\\s+if=|\\bmkfs\\b|\\bdiskutil\\s+erase",
+      "reason": "Disk operation requires approval."
+    },
+    {
+      "id": "ask-system-shutdown",
+      "effect": "ask",
+      "tool": ["bash", "background_bash", "container_bash"],
+      "command": "\\b(reboot|shutdown|halt)\\b",
+      "reason": "System shutdown/reboot requires approval."
+    },
+    {
+      "id": "ask-destructive-git",
+      "effect": "ask",
+      "tool": ["bash", "background_bash", "container_bash"],
+      "command": "\\bgit\\s+(reset\\s+--hard|clean\\s+-[xdf]+|push\\s+--force|checkout\\s+-f)\\b",
+      "reason": "Destructive git operation requires approval."
+    },
+    {
+      "id": "ask-global-install",
+      "effect": "ask",
+      "tool": ["bash", "background_bash", "container_bash"],
+      "command": "\\b(npm|pnpm|yarn|bun)\\s+(install|add|i)\\s+(-g|--global)\\b",
+      "reason": "Global package install requires approval."
+    },
+    {
+      "id": "ask-pipe-to-shell",
+      "effect": "ask",
+      "tool": ["bash", "background_bash", "container_bash"],
+      "command": "\\b(curl|wget)\\b[^|;]*\\|\\s*(sh|bash|zsh)\\b",
+      "reason": "Piping a remote script to a shell requires approval."
+    },
+    {
+      "id": "ask-rm-recursive",
+      "effect": "ask",
+      "tool": ["bash", "background_bash", "container_bash"],
+      "command": "\\brm\\s+(-[a-z]*[rf][a-z]*|--recursive|--force)\\b",
+      "reason": "Recursive/forced remove requires approval."
     }
   ]
 }

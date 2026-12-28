@@ -92,41 +92,8 @@ const findLatestLabelledEntry = <T extends { id: string }>(
     .map((entry) => ({ entry, label: getLabel(entry.id) }))
     .find((item): item is { entry: T; label: string } => Boolean(item.label));
 
-export default function notifyStatus(pi: ExtensionAPI): void {
-  let turnCount = 0;
-
-  pi.on("session_start", async (_event, ctx) => {
-    ctx.ui.setStatus("pi-ready", ctx.ui.theme.fg("dim", "ready"));
-    if (ctx.model)
-      ctx.ui.setStatus(
-        "pi-model",
-        ctx.ui.theme.fg("dim", `${ctx.model.provider}/${ctx.model.id}`),
-      );
-  });
-
-  pi.on("model_select", async (event, ctx) => {
-    ctx.ui.setStatus(
-      "pi-model",
-      ctx.ui.theme.fg("dim", `${event.model.provider}/${event.model.id}`),
-    );
-  });
-
-  pi.on("turn_start", async (_event, ctx) => {
-    turnCount += 1;
-    ctx.ui.setStatus(
-      "pi-ready",
-      `${ctx.ui.theme.fg("accent", "●")} ${ctx.ui.theme.fg("dim", `turn ${turnCount}`)}`,
-    );
-  });
-
-  pi.on("turn_end", async (_event, ctx) => {
-    ctx.ui.setStatus(
-      "pi-ready",
-      `${ctx.ui.theme.fg("success", "✓")} ${ctx.ui.theme.fg("dim", `turn ${turnCount}`)}`,
-    );
-  });
-
-  pi.on("agent_end", async (_event, ctx) => {
+export default function notifyExtension(pi: ExtensionAPI): void {
+  pi.on("agent_settled", async (event, ctx) => {
     if (!pi.getSessionName()) {
       const firstUser = findFirstUserEntry(ctx.sessionManager.getEntries());
       if (firstUser?.type === "message") {
@@ -137,27 +104,7 @@ export default function notifyStatus(pi: ExtensionAPI): void {
       }
     }
 
-    notify("Pi", "Ready for input");
-    if (ctx.hasUI)
-      ctx.ui.setStatus("pi-ready", ctx.ui.theme.fg("success", "ready"));
-  });
-
-  pi.registerCommand("session-name", {
-    description: "Set or show session name",
-    handler: async (args, ctx) => {
-      const name = args.trim();
-      if (name) {
-        pi.setSessionName(name);
-        ctx.ui.notify(`Session named: ${name}`, "info");
-      } else {
-        ctx.ui.notify(
-          pi.getSessionName()
-            ? `Session: ${pi.getSessionName()}`
-            : "No session name set",
-          "info",
-        );
-      }
-    },
+    if (!event.aborted) notify("Pi", "Ready for input");
   });
 
   pi.registerCommand("bookmark", {

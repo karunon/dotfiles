@@ -1,4 +1,5 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { setSystemPromptSection } from "./lib/system-prompt.ts";
 
 interface InsightState {
   enabled: boolean;
@@ -74,6 +75,6 @@ export default function insight(pi: ExtensionAPI): void {
 
   pi.on("before_agent_start", async (event) => {
     if (!enabled) return;
-    return { systemPrompt: `${event.systemPrompt}\n\n${INSIGHT_PROMPT}` };
+    setSystemPromptSection(event, "insight", INSIGHT_PROMPT);
   });
 }

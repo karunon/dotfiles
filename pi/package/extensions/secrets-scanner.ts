@@ -2,6 +2,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { getAgentDir } from "@earendil-works/pi-coding-agent";
+import { setSystemPromptSection } from "./lib/system-prompt.ts";
 
 interface SecretPattern {
   name: string;
@@ -144,8 +145,10 @@ export default function secretsScanner(pi: ExtensionAPI): void {
   pi.on("before_agent_start", async (event, ctx) => {
     const config = loadConfig(ctx.cwd);
     if (!config.enabled) return;
-    return {
-      systemPrompt: `${event.systemPrompt}\n\n[ACTIVE SECRETS SCANNER]\nTool inputs and outputs are scanned for secret-like values. Do not attempt to print, transform, exfiltrate, or persist secrets. If a task requires secrets, ask the user for a safer workflow.`,
-    };
+    setSystemPromptSection(
+      event,
+      "secrets-scanner",
+      "[ACTIVE SECRETS SCANNER]\nTool inputs and outputs are scanned for secret-like values. Do not attempt to print, transform, exfiltrate, or persist secrets. If a task requires secrets, ask the user for a safer workflow.",
+    );
   });
 }

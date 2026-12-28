@@ -16,10 +16,8 @@ const configFiles = [
   "models.json",
   "presets.json",
   "container.json",
-  "sandbox-profiles.json",
   "network-policy.json",
   "permissions.json",
-  "hooks.json",
   "mcp.json",
   "secrets.json",
   "usage-guard.json",
@@ -43,6 +41,11 @@ const commandCheck = async (pi: ExtensionAPI, cwd: string, command: string, args
   return result.code === 0
     ? { name: command, severity: "ok", message: (result.stdout || result.stderr).split("\n")[0] ?? "available" }
     : { name: command, severity: "warn", message: "not available or failed" };
+};
+
+const toolCheck = (pi: ExtensionAPI, name: string): CheckResult => {
+  const found = pi.getAllTools().some((tool) => tool.name === name);
+  return { name: `tool:${name}`, severity: found ? "ok" : "warn", message: found ? "available" : "not registered" };
 };
 
 const packageCheck = (): CheckResult => {
@@ -90,11 +93,20 @@ export default function configDoctor(pi: ExtensionAPI): void {
         commandCheck(pi, ctx.cwd, "podman"),
         commandCheck(pi, ctx.cwd, "bun"),
         commandCheck(pi, ctx.cwd, "node"),
-        commandCheck(pi, ctx.cwd, "aio-websearch", ["--help"]),
         commandCheck(pi, ctx.cwd, "agent-browser", ["--help"]),
       ]);
 
-      const checks = [packageCheck(), mcpCheck(ctx.cwd), ...globalChecks, ...projectChecks, ...commandChecks];
+      const checks = [
+        packageCheck(),
+        mcpCheck(ctx.cwd),
+        ...globalChecks,
+        ...projectChecks,
+        ...commandChecks,
+        toolCheck(pi, "aio-websearch"),
+        toolCheck(pi, "agent_browser"),
+        toolCheck(pi, "todo"),
+        toolCheck(pi, "ask_user_question"),
+      ];
       ctx.ui.notify(render(checks), checks.some((check) => check.severity === "error") ? "error" : checks.some((check) => check.severity === "warn") ? "warning" : "info");
     },
   });

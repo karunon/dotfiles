@@ -1,0 +1,11 @@
+{
+  "name": "pi-extensions",
+  "private": true,
+  "dependencies": {
+    "@juicesharp/rpiv-ask-user-question": "2.16.0",
+    "@juicesharp/rpiv-todo": "2.16.0",
+    "pi-agent-browser-native": "0.9.98",
+    "pi-open-tui": "0.5.2",
+    "pi-webaio": "1.2.0"
+  }
+}

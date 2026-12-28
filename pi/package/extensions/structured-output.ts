@@ -1,5 +1,6 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
+import { setSystemPromptSection } from "./lib/system-prompt.ts";
 
 interface SchemaState {
   schema?: unknown;
@@ -149,7 +150,7 @@ export default function structuredOutput(pi: ExtensionAPI): void {
     ]
       .filter(Boolean)
       .join("\n\n");
-    return { systemPrompt: `${event.systemPrompt}\n\n${text}` };
+    setSystemPromptSection(event, "structured-output", text);
   });
 
   pi.on("session_start", async (_event, ctx) => {

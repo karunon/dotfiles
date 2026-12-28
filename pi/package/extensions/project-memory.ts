@@ -3,6 +3,7 @@ import * as path from "node:path";
 import { complete, type Message } from "@earendil-works/pi-ai";
 import type { ExtensionAPI, ExtensionContext, SessionEntry } from "@earendil-works/pi-coding-agent";
 import { BorderedLoader, convertToLlm, serializeConversation, withFileMutationQueue } from "@earendil-works/pi-coding-agent";
+import { setSystemPromptSection } from "./lib/system-prompt.ts";
 
 interface ProjectMemoryConfig {
   /** Disable project memory in this repository. */
@@ -258,7 +259,7 @@ export default function projectMemory(pi: ExtensionAPI): void {
     if (!fs.existsSync(target)) return;
     const content = fs.readFileSync(target, "utf-8").trim();
     if (!content) return;
-    return { systemPrompt: `${event.systemPrompt}\n\n[PROJECT-LOCAL MEMORY: ${relativeTarget}]\n${content}` };
+    setSystemPromptSection(event, "project-memory", `[PROJECT-LOCAL MEMORY: ${relativeTarget}]\n${content}`);
   });
 
   pi.registerCommand("memory", {

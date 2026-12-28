@@ -26,6 +26,9 @@
       url = "github:modem-dev/hunk";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    pi = {
+      url = "github:earendil-works/pi/stable";
+    };
   };
 
   outputs = inputs@{ nixos, nixos-wsl, nixpkgs, home-manager, claude-code-overlay, herdr, hunk, ... }:
