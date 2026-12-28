@@ -9,11 +9,18 @@
       "reason": "Do not force-push or push directly to main from the agent."
     },
     {
+      "id": "deny-catastrophic",
+      "effect": "deny",
+      "tool": ["bash", "background_bash", "container_bash"],
+      "command": "\\brm\\s+(-[a-z]*[rf][a-z]*|--recursive|--force)\\s+/(\\s|$)|\\bmkfs\\b|\\bdd\\s+if=|\\bdiskutil\\s+erase",
+      "reason": "Catastrophic host command blocked. Use container_bash or ask the user."
+    },
+    {
       "id": "ask-network-shell",
       "effect": "ask",
       "tool": ["bash", "background_bash"],
-      "command": "\\b(curl|wget|ssh|scp|rsync|nc|ncat)\\b",
-      "reason": "Network-capable shell commands require explicit approval."
+      "command": "\\b(ssh|scp|rsync|nc|ncat)\\b",
+      "reason": "Remote shell/file-transfer commands require explicit approval."
     }
   ]
 }

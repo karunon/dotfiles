@@ -3,15 +3,14 @@ import * as path from "node:path";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 
 const DANGEROUS_BASH_PATTERNS: Array<{ pattern: RegExp; reason: string }> = [
-  { pattern: /\brm\s+(-rf?|--recursive|--force)\b/i, reason: "recursive/forced remove" },
+  { pattern: /\brm\s+(-[a-z]*[rf][a-z]*|--recursive|--force)\b/i, reason: "recursive/forced remove" },
   { pattern: /\bsudo\b/i, reason: "sudo" },
-  { pattern: /\b(chmod|chown|chgrp)\b/i, reason: "permission/owner change" },
+  { pattern: /\b(chmod|chown|chgrp)\s+(-R|--recursive)\b/i, reason: "recursive permission/owner change" },
+  { pattern: /\b(chmod|chown)\b[^|;]*\b777\b/i, reason: "world-writable permission change" },
   { pattern: /\bdd\b|\bmkfs\b|\bdiskutil\s+erase/i, reason: "disk operation" },
   { pattern: /\b(reboot|shutdown|halt)\b/i, reason: "system shutdown" },
-  { pattern: /\b(kill|pkill|killall)\b/i, reason: "process termination" },
-  { pattern: /\bgit\s+(reset\s+--hard|clean\s+-[xdf]+|push\s+--force|rebase|checkout\s+-f)\b/i, reason: "destructive git operation" },
-  { pattern: /\b(npm|pnpm|yarn|bun)\s+(install|add|remove|uninstall|update|upgrade)\b/i, reason: "package mutation" },
-  { pattern: /\b(brew|apt|apt-get|dnf|yum|pacman)\s+(install|remove|upgrade|update)\b/i, reason: "system package mutation" },
+  { pattern: /\bgit\s+(reset\s+--hard|clean\s+-[xdf]+|push\s+--force|checkout\s+-f)\b/i, reason: "destructive git operation" },
+  { pattern: /\b(npm|pnpm|yarn|bun)\s+(install|add|i)\s+(-g|--global)\b/i, reason: "global package install" },
   { pattern: /\bcurl\b[^|;]*\|\s*(sh|bash|zsh)\b/i, reason: "pipe remote script to shell" },
   { pattern: /\bwget\b[^|;]*\|\s*(sh|bash|zsh)\b/i, reason: "pipe remote script to shell" },
 ];
