@@ -50,8 +50,8 @@ const loadConfig = (cwd: string): Required<UsageGuardConfig> => {
   return { ...DEFAULT_CONFIG, ...global, ...project };
 };
 
-const usageFromBranch = (ctx: ExtensionContext): UsageTotals =>
-  ctx.sessionManager.getBranch().reduce((totals, entry) => {
+const sumUsage = (entries: ReturnType<ExtensionContext["sessionManager"]["getBranch"]>): UsageTotals =>
+  entries.reduce((totals, entry) => {
     if (entry.type !== "message" || entry.message.role !== "assistant") return totals;
     const usage = entry.message.usage;
     return {
@@ -64,18 +64,35 @@ const usageFromBranch = (ctx: ExtensionContext): UsageTotals =>
     };
   }, emptyTotals());
 
+const usageFromBranch = (ctx: ExtensionContext): UsageTotals =>
+  sumUsage(ctx.sessionManager.getBranch());
+
+// Compaction replaces the context with a summary, so the token budget restarts
+// at the compaction entry. Cost stays cumulative across the whole session.
+const usageSinceLastCompaction = (ctx: ExtensionContext): UsageTotals => {
+  const branch = ctx.sessionManager.getBranch();
+  let start = 0;
+  for (let i = branch.length - 1; i >= 0; i--) {
+    if (branch[i].type === "compaction") {
+      start = i + 1;
+      break;
+    }
+  }
+  return sumUsage(branch.slice(start));
+};
+
 const formatTotals = (totals: UsageTotals): string =>
   [`tokens=${totals.totalTokens}`, `input=${totals.input}`, `output=${totals.output}`, `cost=$${totals.cost.toFixed(4)}`].join(" ");
 
-const overHardLimit = (config: Required<UsageGuardConfig>, totals: UsageTotals): string | undefined => {
+const overHardLimit = (config: Required<UsageGuardConfig>, totals: UsageTotals, segment: UsageTotals): string | undefined => {
   if (totals.cost >= config.maxSessionCostUsd) return `session cost limit reached ($${totals.cost.toFixed(4)} >= $${config.maxSessionCostUsd})`;
-  if (totals.totalTokens >= config.maxSessionTokens) return `session token limit reached (${totals.totalTokens} >= ${config.maxSessionTokens})`;
+  if (segment.totalTokens >= config.maxSessionTokens) return `session token limit reached since last compaction (${segment.totalTokens} >= ${config.maxSessionTokens})`;
   return undefined;
 };
 
-const overWarnLimit = (config: Required<UsageGuardConfig>, totals: UsageTotals): string | undefined => {
+const overWarnLimit = (config: Required<UsageGuardConfig>, totals: UsageTotals, segment: UsageTotals): string | undefined => {
   if (totals.cost >= config.warnCostUsd) return `session cost warning ($${totals.cost.toFixed(4)} >= $${config.warnCostUsd})`;
-  if (totals.totalTokens >= config.warnTokens) return `session token warning (${totals.totalTokens} >= ${config.warnTokens})`;
+  if (segment.totalTokens >= config.warnTokens) return `session token warning since last compaction (${segment.totalTokens} >= ${config.warnTokens})`;
   return undefined;
 };
 
@@ -95,10 +112,12 @@ export default function usageGuard(pi: ExtensionAPI): void {
     handler: async (_args, ctx) => {
       const config = loadConfig(ctx.cwd);
       const totals = usageFromBranch(ctx);
+      const segment = usageSinceLastCompaction(ctx);
       ctx.ui.notify(
         [
           `enabled: ${config.enabled}`,
           formatTotals(totals),
+          `since last compaction: tokens=${segment.totalTokens}`,
           `maxSessionCostUsd: ${config.maxSessionCostUsd}`,
           `maxSessionTokens: ${config.maxSessionTokens}`,
           `maxParallelSubagents: ${config.maxParallelSubagents}`,
@@ -115,11 +134,13 @@ export default function usageGuard(pi: ExtensionAPI): void {
     mcpCallsThisTurn = 0;
   });
 
-  pi.on("input", async (_event, ctx) => {
+  pi.on("input", async (event, ctx) => {
     const config = loadConfig(ctx.cwd);
     if (!config.enabled) return { action: "continue" as const };
+    if (event.text.trim().startsWith("/compact")) return { action: "continue" as const };
     const totals = usageFromBranch(ctx);
-    const hardLimit = overHardLimit(config, totals);
+    const segment = usageSinceLastCompaction(ctx);
+    const hardLimit = overHardLimit(config, totals, segment);
     if (!hardLimit) return { action: "continue" as const };
     if (ctx.hasUI) ctx.ui.notify(`Usage guard blocked prompt: ${hardLimit}`, "error");
     return { action: "handled" as const };
@@ -155,19 +176,25 @@ export default function usageGuard(pi: ExtensionAPI): void {
     const config = loadConfig(ctx.cwd);
     if (!config.enabled) return;
     const totals = usageFromBranch(ctx);
-    const warning = overWarnLimit(config, totals);
+    const segment = usageSinceLastCompaction(ctx);
+    const warning = overWarnLimit(config, totals, segment);
     if (warning && !warned && ctx.hasUI) {
       warned = true;
       ctx.ui.notify(`Usage guard warning: ${warning}\n${formatTotals(totals)}`, "warning");
     }
   });
 
+  pi.on("session_compact", async () => {
+    warned = false;
+  });
+
   pi.on("before_agent_start", async (event, ctx) => {
     const config = loadConfig(ctx.cwd);
     if (!config.enabled) return;
     const totals = usageFromBranch(ctx);
+    const segment = usageSinceLastCompaction(ctx);
     return {
-      systemPrompt: `${event.systemPrompt}\n\n[ACTIVE USAGE GUARD]\nCurrent session usage: ${formatTotals(totals)}. Avoid unnecessary tool fan-out, repeated MCP calls, and large context reads.`,
+      systemPrompt: `${event.systemPrompt}\n\n[ACTIVE USAGE GUARD]\nCurrent session usage: ${formatTotals(totals)} (tokens since last compaction: ${segment.totalTokens}). Avoid unnecessary tool fan-out, repeated MCP calls, and large context reads.`,
     };
   });
 }
