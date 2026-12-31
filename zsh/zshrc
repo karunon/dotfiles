@@ -21,6 +21,18 @@ fi
 export ZENO_GIT_CAT="bat --color=always"
 export ZENO_GIT_TREE="eza --tree"
 
+# DSH web terminals start zsh with shellActivity: true. Its private .zshenv
+# adds __dsh_shell_init to precmd_functions, which calls
+# `add-zle-hook-widget line-init __dsh_shell_idle` on the first prompt — after
+# zeno/fast-syntax-highlighting wrapped zle-line-init. add-zle-hook-widget then
+# clones the highlight wrapper into a zstyle hook and re-binds zle-line-init
+# to azhw:zle-line-init, while fsh's orig-s... alias points back to azhw,
+# looping forever (FUNCNEST). Run DSH's own init early, before sheldon/fsh,
+# so the hook is in place before the highlighters wrap zle-line-init; the
+# later precmd call is a no-op because the hook entry already exists.
+if (( $+functions[__dsh_shell_init] )); then
+  __dsh_shell_init
+fi
 eval "$(sheldon source)"
 eval "$(starship init zsh)"
 eval "$(direnv hook zsh)"
