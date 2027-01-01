@@ -17,21 +17,12 @@
       url = "github:ryoppippi/nix-claude-code";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    herdr = {
-      url = "github:ogulcancelik/herdr";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.rust-overlay.url = "github:oxalica/rust-overlay";
-    };
-    hunk = {
-      url = "github:modem-dev/hunk";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     pi = {
       url = "github:earendil-works/pi/stable";
     };
   };
 
-  outputs = inputs@{ nixos, nixos-wsl, nixpkgs, home-manager, claude-code-overlay, herdr, hunk, ... }:
+  outputs = inputs@{ nixos, nixos-wsl, nixpkgs, home-manager, claude-code-overlay, ... }:
     let
       # Supported systems
       linuxSystem = "x86_64-linux";
@@ -43,7 +34,6 @@
         config.allowUnfree = true;
         overlays = [
           inputs.claude-code-overlay.overlays.default
-          inputs.herdr.overlays.default
         ] ++ (import ./nix/overlays);
       };
 
